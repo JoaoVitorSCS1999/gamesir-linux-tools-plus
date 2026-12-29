@@ -6,6 +6,7 @@ import App 1.0
 // an existing color (string or color). Emits edited(color) live while dragging.
 Item {
     id: cp
+    property real fieldRatio: 0.62           // height of the colour field, relative to the width
     property real hue: 0      // 0..1
     property real sat: 1
     property real val: 1
@@ -48,7 +49,7 @@ Item {
     // saturation (x) / value (y) square
     Rectangle {
         id: sv
-        width: parent.width; height: Math.round(parent.width * 0.62)
+        width: parent.width; height: Math.round(parent.width * cp.fieldRatio)
         radius: 6; clip: true
         color: Qt.hsva(cp.hue, 1, 1, 1)
         Rectangle {

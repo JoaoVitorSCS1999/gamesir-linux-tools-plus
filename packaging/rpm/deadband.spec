@@ -41,6 +41,8 @@ install -D -m 0644 70-gamesir.rules \
     %{buildroot}%{_udevrulesdir}/70-gamesir.rules
 install -D -m 0644 packaging/udev/70-deadband-g502x.rules \
     %{buildroot}%{_udevrulesdir}/70-deadband-g502x.rules
+install -D -m 0644 packaging/udev/70-deadband-8bitdo.rules \
+    %{buildroot}%{_udevrulesdir}/70-deadband-8bitdo.rules
 install -D -m 0644 LICENSE \
     %{buildroot}%{_licensedir}/%{name}/LICENSE
 install -D -m 0644 packaging/deadband.desktop \
@@ -75,6 +77,7 @@ udevadm control --reload-rules || :
 %{_datadir}/deadband
 %{_udevrulesdir}/70-gamesir.rules
 %{_udevrulesdir}/70-deadband-g502x.rules
+%{_udevrulesdir}/70-deadband-8bitdo.rules
 %{_datadir}/applications/deadband.desktop
 %{_datadir}/icons/hicolor/*/apps/deadband.png
 %{_datadir}/bash-completion/completions/deadband

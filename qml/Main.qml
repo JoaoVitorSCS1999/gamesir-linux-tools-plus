@@ -24,7 +24,7 @@ Window {
                                              && dismissedUpdateVersion !== updateManager.latestVersion
     // Which device the app drives: the controller shell or the G502 X mouse. The
     // device picker flips this, which swaps the nav tabs + content below.
-    property string activeDevice: "controller"       // "controller" | "mouse"
+    property string activeDevice: "controller"       // "controller" | "mouse" | "8bitdo"
     // Name of the mouse profile currently being edited — used by the reset
     // button's label, confirm prompt and tooltip so they always agree.
     readonly property string selectedProfileLabel: {
@@ -50,7 +50,9 @@ Window {
           .concat(bridge.lightingStyle !== "none" ? ["Lights"] : [])
           .concat(bridge.hasMacros ? ["Macros"] : [])
     readonly property var mouseTabs: ["Buttons", "DPI", "Macros"]
-    readonly property var tabs: activeDevice === "mouse" ? mouseTabs : controllerTabs
+    readonly property var tabs: activeDevice === "mouse" ? mouseTabs
+        : activeDevice === "8bitdo" ? pad8Tabs : controllerTabs
+    readonly property var pad8Tabs: ["Buttons", "Sticks", "Triggers", "Vibration", "Motion", "Lights", "Macros", "Profile"]
     // Card vertical-compression is global (only one page shows at a time); reset it
     // to full on every tab switch so the newly-shown page's FitScroll re-fits from
     // scratch and a page never inherits another's compression.
@@ -73,6 +75,51 @@ Window {
         property string bgFill: "crop"       // crop | fit | stretch | tile
     }
 
+    Settings {
+        id: trayPrefs
+        category: "tray"
+        property bool keepRunning: true     // closing the window leaves the tray icon
+    }
+
+    // ---- tray icon: one line per connected controller, with its battery
+    readonly property string trayContent: {
+        var out = []
+        var list = bridge.controllers
+        for (var i = 0; i < list.length; i++) {
+            var c = list[i]
+            // only the driven controller streams its battery
+            var known = c.live && c.id === bridge.selectedController
+                        && bridge.connected && bridge.battery > 0
+            out.push({ key: c.id, name: nameFor(c.id) || c.label,
+                       battery: known ? bridge.battery : -1,
+                       charging: known && bridge.charging, note: I18n.t(c.status) })
+        }
+        if (pad8.plugged)
+            out.push({ key: "8bitdo", name: pad8.model,
+                       battery: pad8.present ? pad8.battery : -1, charging: pad8.charging,
+                       note: I18n.t(pad8.present ? "Connected" : "Not connected") })
+        return JSON.stringify({ devices: out, empty: I18n.t("No controller connected"),
+                                open: I18n.t("Open Deadband"), quit: I18n.t("Quit") })
+    }
+    onTrayContentChanged: tray.update(trayContent)
+    Connections {
+        target: tray
+        function onOpenRequested(key) {
+            if (key === "8bitdo") win.activeDevice = key
+            else if (key !== "") { bridge.selectController(key); win.activeDevice = "controller" }
+            win.show(); win.raise(); win.requestActivate()
+        }
+        function onQuitRequested() { Qt.quit() }
+    }
+    onClosing: function (close) {
+        if (!trayPrefs.keepRunning || !tray.available()) { Qt.quit(); return }
+        close.accepted = false
+        // a claimed controller is invisible to games: never leave it so in the background
+        if (bridge.configClaimed) bridge.setConfigClaimed(false)
+        diagWin.close()
+        win.hide()
+    }
+
     // Friendly per-controller names ("Black", "White"), keyed by USB PORT.
     //
     // Port is the ONLY key available: identical models report the same PID, the same
@@ -92,6 +139,7 @@ Window {
         if (!appearance.language) appearance.language = I18n.language
         applyThemeJson()
         _loadNames()
+        tray.update(trayContent)
     }
     // If the mouse is unplugged while it's the active device, fall back to controller.
     Connections {
@@ -101,6 +149,15 @@ Window {
                 win.activeDevice = "controller"
         }
     }
+    // Same for the 8BitDo controller. It also becomes the active device by itself
+    // when it is the only thing connected, instead of an empty GameSir page.
+    function syncPad8() {
+        if (!pad8.plugged && activeDevice === "8bitdo")
+            activeDevice = "controller"
+        else if (pad8.plugged && activeDevice === "controller" && bridge.controllers.length === 0)
+            activeDevice = "8bitdo"
+    }
+    Connections { target: pad8; function onPresenceChanged() { win.syncPad8() } }
     Connections {
         target: bridge
         function onControllerChanged() { win.currentTab = 0; Theme.vComp = 1 }
@@ -486,6 +543,10 @@ Window {
                         bridge.selectController(id); win.activeDevice = "controller"
                     }
                     onPickMouse: win.activeDevice = "mouse"
+                    pad8Present: pad8.plugged
+                    pad8Active: win.activeDevice === "8bitdo"
+                    pad8Name: pad8.model
+                    onPickPad8: win.activeDevice = "8bitdo"
                 }
 
                 // Expand only once the full-width bar actually fits. MEASURED: expanded
@@ -633,6 +694,9 @@ Window {
                     width: 1; height: 24; color: Theme.cardBorder
                 }
 
+                Pad8Header { compact: win.width < 1100; visible: win.activeDevice === "8bitdo"
+                             Layout.alignment: Qt.AlignVCenter }
+
                 StatusPill { compact: win.width < 1000; visible: win.activeDevice === "controller" }
 
                 // Mouse status (when the G502 X is the active device): its OWN
@@ -739,6 +803,7 @@ Window {
                         required property int index
                         required property string modelData
                         label: I18n.t(modelData)
+                        pad8Icon: win.activeDevice === "8bitdo" && modelData !== "Profile" ? "tab_" + modelData : ""
                         active: win.currentTab === index
                         onClicked: win.currentTab = index
                     }
@@ -1001,6 +1066,12 @@ Window {
               MouseDpiPage { anchors.fill: parent; visible: win.currentTab === 1 }
               MouseMacrosPage { anchors.fill: parent; visible: win.currentTab === 2 }
           }
+
+          Pad8Page {                                // ---- 8BitDo content ----
+              anchors.fill: parent
+              visible: win.activeDevice === "8bitdo"
+              tab: visible ? win.tabs[win.currentTab] : "Buttons"
+          }
         }
     }
 
@@ -1105,6 +1176,27 @@ Window {
                                     highlight: Theme.density === modelData[1]
                                     onClicked: win.setDensity(modelData[1])
                                 }
+                            }
+                        }
+
+                        Divider {}
+
+                        // ------------------------------------------ Tray
+                        SectionHeader { text: I18n.t("Tray icon") }
+                        Row {
+                            width: parent.width; spacing: 12
+                            ToggleSwitch {
+                                id: traySw
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: trayPrefs.keepRunning
+                                onToggled: trayPrefs.keepRunning = traySw.checked
+                            }
+                            Text {
+                                width: parent.width - 60; wrapMode: Text.WordWrap
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.t("Keep running in the tray when the window is closed, to show controller batteries.")
+                                color: Theme.textDim; font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontS
                             }
                         }
 
@@ -1463,6 +1555,45 @@ Window {
                     mouseToastTimer.restart()
                 else
                     mouseToastTimer.stop()
+            }
+        }
+    }
+
+    // Same, for the 8BitDo controller.
+    Rectangle {
+        id: pad8Toast
+        property bool ok: pad8.applyStatus.indexOf("✓") >= 0
+        property bool busy: pad8.applyStatus.endsWith("…")    // any in-progress message
+        visible: win.activeDevice === "8bitdo" && pad8.applyStatus.length > 0
+        z: 9999
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 92
+        radius: Theme.radius
+        implicitWidth: Math.min(win.width - 60, pad8ToastText.implicitWidth + 34)
+        implicitHeight: 40
+        color: Theme.card
+        border.width: 1
+        border.color: pad8Toast.busy ? Theme.cardBorder
+                                      : (pad8Toast.ok ? Theme.ok : Theme.warn)
+        Text {
+            id: pad8ToastText
+            anchors.centerIn: parent; width: parent.width - 24
+            horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+            text: I18n.t(pad8.applyStatus)
+            color: pad8Toast.busy ? Theme.textDim
+                                   : (pad8Toast.ok ? Theme.ok : Theme.warn)
+            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+            font.weight: Font.DemiBold
+        }
+        Timer { id: pad8ToastTimer; interval: 4500; onTriggered: pad8.clearApplyStatus() }
+        Connections {
+            target: pad8
+            function onApplyStatusChanged() {
+                if (pad8.applyStatus.length > 0 && !pad8Toast.busy)
+                    pad8ToastTimer.restart()
+                else
+                    pad8ToastTimer.stop()
             }
         }
     }

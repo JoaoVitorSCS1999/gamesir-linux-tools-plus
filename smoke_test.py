@@ -215,8 +215,11 @@ def _qml_missing_bridge_members():
     import re
     from bridge import GamesirBridge
     from mouse_bridge import MouseBridge
-    classes = {'bridge': GamesirBridge, 'mouse': MouseBridge}
-    pat = re.compile(r'\b(bridge|mouse)\.([A-Za-z_]\w*)')
+    from eightbitdo_bridge import EightBitDoBridge
+    from tray import Tray
+    classes = {'bridge': GamesirBridge, 'mouse': MouseBridge, 'pad8': EightBitDoBridge,
+               'tray': Tray}
+    pat = re.compile(r'(?<!-)\b(bridge|mouse|pad8|tray)\.([A-Za-z_]\w*)')
     missing = {}
     for root, _dirs, files in os.walk(os.path.join(HERE, 'qml')):
         for name in files:

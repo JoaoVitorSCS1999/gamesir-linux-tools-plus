@@ -24,6 +24,7 @@ package() {
   install -Dm644 "$repo"/assets/{icon.png,icon-48.png,icon-64.png,icon-128.png,glyph-pad.png,glyph-pad-dark.png} "$share/assets"/
   install -Dm644 "$repo/70-gamesir.rules" "$share/70-gamesir.rules"
   install -Dm644 "$repo/packaging/udev/70-deadband-g502x.rules" "$share/packaging/udev/70-deadband-g502x.rules"
+  install -Dm644 "$repo/packaging/udev/70-deadband-8bitdo.rules" "$share/packaging/udev/70-deadband-8bitdo.rules"
 
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/deadband" <<'EOF'
 #!/usr/bin/env bash
@@ -38,6 +39,7 @@ EOF
   install -Dm644 "$repo/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$repo/70-gamesir.rules" "$pkgdir/usr/lib/udev/rules.d/70-gamesir.rules"
   install -Dm644 "$repo/packaging/udev/70-deadband-g502x.rules" "$pkgdir/usr/lib/udev/rules.d/70-deadband-g502x.rules"
+  install -Dm644 "$repo/packaging/udev/70-deadband-8bitdo.rules" "$pkgdir/usr/lib/udev/rules.d/70-deadband-8bitdo.rules"
   install -Dm644 "$repo/packaging/deadband.desktop" "$pkgdir/usr/share/applications/deadband.desktop"
   for size in 48 64 128; do
     install -Dm644 "$repo/assets/icon-${size}.png" "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/deadband.png"

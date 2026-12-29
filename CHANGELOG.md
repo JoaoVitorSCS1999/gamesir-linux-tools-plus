@@ -7,6 +7,22 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-28
+
+### Added
+- 8BitDo Ultimate 2 Wireless support (experimental): live view, button remaps, stick,
+  trigger and vibration ranges, motion control, macros, ring lights, profiles and backups.
+- Battery indicator in the top bar for GameSir and 8BitDo controllers, with charging
+  state and a low-battery colour. The 8BitDo reports it through its 2.4G receiver only.
+- Tray icon listing the connected controllers and their batteries. Closing the window
+  now keeps Deadband in the tray (Settings → Tray icon turns this off).
+
+### Changed
+- Starting Deadband while it is running shows the existing window.
+
+### Fixed
+- Controllers that do not report a battery no longer show "0%".
+
 ## [0.8.8] — 2026-10-20
 
 ### Added

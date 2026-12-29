@@ -5,7 +5,7 @@ broken graphical session), which means the diagnostics can't import deadband.py
 to find the version -- that would drag Qt in. Both import this instead.
 """
 
-__version__ = '0.8.8'
+__version__ = '0.9.1'
 
 
 def build_id():

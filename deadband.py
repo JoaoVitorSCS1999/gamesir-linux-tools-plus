@@ -43,12 +43,16 @@ def _parse_cli():
 _parse_cli()
 
 from PySide6.QtCore import QUrl, QSettings
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtGui import QIcon
 from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtWidgets import QApplication
 
 from reader import read_controller, press_select_loop, release_controller
 from bridge import GamesirBridge
 from mouse_bridge import MouseBridge
+from eightbitdo_art import ArtProvider
+from eightbitdo_bridge import EightBitDoBridge
+from tray import Instance, Tray
 from update_manager import UpdateManager
 import kwin
 import mousegrab
@@ -85,6 +89,13 @@ def _migrate_settings():
 
 
 def main():
+    app = QApplication(sys.argv)            # widgets: the tray menu needs them
+    app.setQuitOnLastWindowClosed(False)    # Main.qml decides between tray and quit
+    instance = Instance()
+    if not instance.claim():
+        print('Deadband is already running; showing its window.')
+        return
+
     # Background side: identical to the Dear PyGui app.
     threading.Thread(target=read_controller, daemon=True).start()
     # Press-to-select: switch the driven controller by pressing a button on it.
@@ -92,7 +103,6 @@ def main():
     if not kwin.available():
         mousegrab.start()   # EVIOCGRAB fallback (non-KDE); KDE uses the KWin plugin
 
-    app = QGuiApplication(sys.argv)
     app.aboutToQuit.connect(release_controller)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(ORG_NAME)
@@ -106,9 +116,16 @@ def main():
     bridge = GamesirBridge()
     engine.rootContext().setContextProperty('bridge', bridge)
     updater = UpdateManager(__version__)
+    updater.reopening.connect(instance.release)
     engine.rootContext().setContextProperty('updateManager', updater)
     mouse = MouseBridge()
     engine.rootContext().setContextProperty('mouse', mouse)
+    pad8 = EightBitDoBridge()
+    engine.addImageProvider('pad8', ArtProvider())
+    engine.rootContext().setContextProperty('pad8', pad8)
+    tray = Tray(ASSETS_DIR)
+    instance.showRequested.connect(lambda: tray.openRequested.emit(''))
+    engine.rootContext().setContextProperty('tray', tray)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(ASSETS_DIR + os.sep).toString())

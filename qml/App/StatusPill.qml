@@ -24,13 +24,11 @@ Row {
         }
     }
 
-    // Battery
-    Text {
-        visible: bridge.connected
+    BatteryIndicator {
+        visible: bridge.connected && bridge.battery > 0    // 0 = not reported yet
         anchors.verticalCenter: parent.verticalCenter
-        text: (bridge.charging ? "⚡ " : "") + bridge.battery + "%"
-        color: bridge.battery <= 15 && !bridge.charging ? Theme.accent : Theme.textDim
-        font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+        level: bridge.battery
+        charging: bridge.charging
     }
 
     // Firmware + connection kind (hidden when compact to reclaim space). The

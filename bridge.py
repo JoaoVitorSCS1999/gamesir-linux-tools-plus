@@ -387,6 +387,8 @@ class GamesirBridge(QObject):
         unit whose registers we can't read -- G7/unrecognised/absent -- is never).
         Lighting resets to the same defaults __init__ seeds, so the render never
         shows one unit's colors/effect on another."""
+        # the reader fills these in again if the new unit reports a battery at all
+        state['battery'], state['charging'] = 0, False
         # lighting read-back first, so the pending clear below can't "revert"
         # the page to the previous unit's bytes
         self._light_loaded = {}

@@ -24,8 +24,14 @@ Item {
     signal pickController(string id)
     signal pickMouse()
 
+    // 8BitDo controller (driven by EightBitDoBridge via Main).
+    property bool pad8Present: false
+    property bool pad8Active: false
+    property string pad8Name: "8BitDo"
+    signal pickPad8()
+
     readonly property bool multi: list.length > 1
-    readonly property bool canPick: multi || mousePresent   // dropdown worth opening?
+    readonly property bool canPick: multi || mousePresent || (pad8Present && !(pad8Active && list.length === 0))   // dropdown worth opening?
 
     // A user name wins over the model label. Names are keyed by USB PORT (identical
     // units are indistinguishable over USB — see Main's ctrlNames note).
@@ -35,7 +41,7 @@ Item {
         return (n && n.length) ? n : e.label
     }
 
-    visible: list.length > 0 || mousePresent
+    visible: list.length > 0 || mousePresent || pad8Present
     implicitWidth: btn.width
     implicitHeight: btn.height
     onCanPickChanged: if (!canPick) menu.close()
@@ -67,7 +73,7 @@ Item {
                 text: I18n.t("🖱"); font.pixelSize: 14; color: Theme.accent
             }
             ConnIcon {
-                visible: !root.mouseActive
+                visible: !root.mouseActive && !root.pad8Active
                 anchors.verticalCenter: parent.verticalCenter
                 property var cur: root.entryFor(root.current)
                 wired: cur ? cur.wired : null
@@ -76,7 +82,7 @@ Item {
             }
             Text {
                 id: txt
-                text: root.mouseActive ? root.mouseName : root.labelFor(root.current)
+                text: root.pad8Active ? root.pad8Name : root.mouseActive ? root.mouseName : root.labelFor(root.current)
                 color: Theme.text
                 width: Math.min(implicitWidth, btn.width - btn.pad)
                 elide: Text.ElideRight
@@ -112,7 +118,7 @@ Item {
                     required property var modelData
                     width: menu.availableWidth
                     height: 32; radius: 6
-                    property bool sel: !root.mouseActive && modelData.id === root.current
+                    property bool sel: !root.mouseActive && !root.pad8Active && modelData.id === root.current
                     color: sel ? Theme.accent
                                 : (ihov.hovered ? Theme.cardHover : "transparent")
                     Row {
@@ -148,6 +154,22 @@ Item {
                         onTapped: { root.pickController(modelData.id); menu.close() }
                     }
                 }
+            }
+            // 8BitDo row — only when one is connected.
+            Rectangle {
+                visible: root.pad8Present
+                width: menu.availableWidth
+                height: 32; radius: 6
+                color: root.pad8Active ? Theme.accent : (phov.hovered ? Theme.cardHover : "transparent")
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 10
+                    text: root.pad8Name
+                    color: root.pad8Active ? Theme.textOnAccent : Theme.text
+                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                }
+                HoverHandler { id: phov }
+                TapHandler { onTapped: { root.pickPad8(); menu.close() } }
             }
             // Mouse row — only when a G502 X is present.
             Rectangle {

@@ -5,6 +5,7 @@ Item {
     id: root
     property string label: I18n.t("")
     property bool active: false
+    property string pad8Icon: ""          // 8BitDo tabs: icon from its program, if installed
     signal clicked()
 
     implicitWidth: row.implicitWidth + 28
@@ -22,6 +23,12 @@ Item {
         id: row
         anchors.centerIn: parent
         spacing: 7
+        Pad8Icon {
+            visible: root.pad8Icon !== "" && status === Image.Ready
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.pad8Icon; size: 16
+            ink: root.active ? Theme.textOnAccent : Theme.textDim
+        }
         Text {
             text: I18n.t(root.label)
             anchors.verticalCenter: parent.verticalCenter

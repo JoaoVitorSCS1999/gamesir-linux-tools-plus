@@ -1,0 +1,11 @@
+# Deadband — 8BitDo Ultimate 2 Wireless configuration access
+#
+# Lets the logged-in user open the controller's hidraw interface without root.
+# Install once:
+#   sudo cp packaging/udev/70-deadband-8bitdo.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload && sudo udevadm trigger
+
+# X-input id, used by the 2.4G receiver and by the cable
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="310b", TAG+="uaccess"
+# native id
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="6012", TAG+="uaccess"

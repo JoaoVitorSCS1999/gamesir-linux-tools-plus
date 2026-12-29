@@ -57,6 +57,7 @@ def _installation_kind():
 class UpdateManager(QObject):
     """Background release checker and installer exposed to QML."""
 
+    reopening = Signal()
     stateChanged = Signal()
     _checkFinished = Signal(object)
     _downloadProgress = Signal(int, int)
@@ -216,6 +217,7 @@ class UpdateManager(QObject):
                    else sys.argv[0]) or sys.argv[0]
         if not os.path.isabs(program):
             program = shutil.which(program) or os.path.abspath(program)
+        self.reopening.emit()         # the new process must not find this one running
         try:
             subprocess.Popen([program, *sys.argv[1:]],
                              cwd=os.getcwd(), env=os.environ.copy(),

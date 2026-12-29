@@ -45,6 +45,14 @@ The configurable models offer:
 - **Mouse-mode toggle** — turn KDE/KWin's gamepad-drives-the-cursor behaviour
   off (normal gamepad) or on (sticks-as-cursor "couch mode") from the app, plus a
   non-KDE EVIOCGRAB fallback (Wayland; see Status).
+- **8BitDo Ultimate 2 Wireless** (experimental) — live drawing of the controller,
+  button remaps (extra buttons included), stick, trigger and vibration ranges, motion
+  control, macros recorded from the controller, and all 24 ring lights, for its three
+  onboard profiles. Edits stage first; Apply saves a backup in
+  `~/.local/share/deadband/8bitdo`, writes only what changed and reads it back.
+  Backups can be restored from the Profile tab, which can also load the photos and
+  icons of your own copy of 8BitDo Ultimate Software V2 (Deadband ships none of them). Battery is shown on the 2.4G receiver. X-input mode only; other 8BitDo
+  models are not supported yet.
 - **Logitech G502 X mouse** — button remaps and keyboard bindings (with the
   G-Shift second layer and an assignable G-Shift trigger), 5-stage DPI +
   polling-rate editor, and an onboard-macro editor (build sequences or record
@@ -72,13 +80,13 @@ theme; click it (or the caption link) to step through them one at a time:
   <em><a href="docs/screenshots/README.md">Browse the screenshot tour ▶</a></em>
 </p>
 
-**Version:** `0.8.8` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
+**Version:** `0.9.1` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
 G7 Pro 8K PC + Tarantula Pro 8K + Kaleid controllers, G502 X mouse), the full Qt/QML app (lighting + keyframe editor,
 config editor, remaps, macros, backup/restore), built-in diagnostics,
 one-command install, an [AUR package](https://aur.archlinux.org/packages/deadband-git),
 and a [community NixOS flake](https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix).
 Tracks `main` (the AUR `-git` package builds from the latest commit); last tagged
-snapshot is `v0.8.8`.
+snapshot is `v0.9.1`.
 **Going deeper?** The **[Manual](MANUAL.md)** is the user guide — how to use each
 feature, troubleshooting & recovery, and an FAQ. **[RESEARCH.md](RESEARCH.md)** is the
 developer side — protocol, architecture, the diagnostic tools, and per-controller
@@ -337,6 +345,8 @@ mouse page also shows these commands):
 sudo cp packaging/udev/70-deadband-g502x.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
+
+For an **8BitDo Ultimate 2**, do the same with `packaging/udev/70-deadband-8bitdo.rules`.
 
 To verify access: `getfacl /dev/hidraw0` should show a `user:<you>:rw-` line.
 

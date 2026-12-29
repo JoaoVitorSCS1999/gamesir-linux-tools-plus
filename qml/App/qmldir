@@ -8,6 +8,7 @@ MouseProfileBar 1.0 MouseProfileBar.qml
 ControllerPicker 1.0 ControllerPicker.qml
 ConnIcon 1.0 ConnIcon.qml
 StatusPill 1.0 StatusPill.qml
+BatteryIndicator 1.0 BatteryIndicator.qml
 ControllerView 1.0 ControllerView.qml
 MouseView 1.0 MouseView.qml
 MousePage 1.0 MousePage.qml
@@ -17,6 +18,15 @@ MouseKeyPicker 1.0 MouseKeyPicker.qml
 KeyGrid 1.0 KeyGrid.qml
 MousePendingBar 1.0 MousePendingBar.qml
 MouseConnectState 1.0 MouseConnectState.qml
+Pad8Header 1.0 Pad8Header.qml
+Pad8Page 1.0 Pad8Page.qml
+Pad8Icon 1.0 Pad8Icon.qml
+Pad8Key 1.0 Pad8Key.qml
+Pad8Map 1.0 Pad8Map.qml
+Pad8Photo 1.0 Pad8Photo.qml
+Pad8View 1.0 Pad8View.qml
+Pad8Lights 1.0 Pad8Lights.qml
+Pad8Macros 1.0 Pad8Macros.qml
 AccentSlider 1.0 AccentSlider.qml
 ToggleSwitch 1.0 ToggleSwitch.qml
 ColorPicker 1.0 ColorPicker.qml

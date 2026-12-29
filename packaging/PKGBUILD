@@ -82,8 +82,12 @@ EOF
   install -Dm644 70-gamesir.rules "$share/70-gamesir.rules"
   install -Dm644 packaging/udev/70-deadband-g502x.rules \
     "$share/packaging/udev/70-deadband-g502x.rules"
+  install -Dm644 packaging/udev/70-deadband-8bitdo.rules \
+    "$share/packaging/udev/70-deadband-8bitdo.rules"
   install -Dm644 packaging/udev/70-deadband-g502x.rules \
     "$pkgdir/usr/lib/udev/rules.d/70-deadband-g502x.rules"
+  install -Dm644 packaging/udev/70-deadband-8bitdo.rules \
+    "$pkgdir/usr/lib/udev/rules.d/70-deadband-8bitdo.rules"
 
   # desktop entry + icons
   install -Dm644 packaging/deadband.desktop \
